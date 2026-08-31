@@ -38,7 +38,10 @@ function smtp_send(string $to, string $subject, string $body, string $from, stri
   $newline = "\r\n";
   $transport = ($SMTP_SECURE === 'ssl') ? 'ssl://' : '';
   $fp = @fsockopen($transport . $SMTP_HOST, $SMTP_PORT, $errno, $errstr, 15);
-  if (!$fp) return false;
+  if (!$fp) {
+    error_log('SMTP connection failed: ' . $errstr . ' (' . $errno . ')');
+    return false;
+  }
   $expect = function($code) use ($fp) {
     $resp = '';
     while ($line = fgets($fp, 515)) { $resp .= $line; if (substr($line,3,1) === ' ') break; }
@@ -94,6 +97,17 @@ function send_email_to(string $to, string $subject, string $body, string $replyT
 }
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
+
+$allowed_origins = [
+  'http://localhost:5177',
+  'http://localhost:8088',
+  'https://juxtrx.ke',
+  'https://www.juxtrx.ke',
+];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (in_array($origin, $allowed_origins, true)) {
+  header('Access-Control-Allow-Origin: ' . $origin);
+  header('Vary: Origin');
+}
 
 

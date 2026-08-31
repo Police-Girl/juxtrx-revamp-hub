@@ -4,7 +4,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
+
+// Webhook secret validation — set WEBHOOK_SECRET env var and configure your provider to send it
+$webhook_secret = getenv('WEBHOOK_SECRET') ?: '';
+if ($webhook_secret) {
+  $provided = $_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? $_GET['secret'] ?? '';
+  if (!hash_equals($webhook_secret, $provided)) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'error' => 'Unauthorized']);
+    return;
+  }
+}
 
 // Accept both GET and POST payloads
 $payload = $_POST + $_GET;
@@ -29,9 +39,10 @@ try {
     ':message' => $message,
   ]);
 } catch (Throwable $e) {
+  error_log('webhook.php error: ' . $e->getMessage());
   http_response_code(500);
   echo json_encode(['ok' => false]);
-  exit;
+  return;
 }
 
 echo json_encode(['ok' => true]);
