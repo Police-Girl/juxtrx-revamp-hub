@@ -54,7 +54,7 @@ const Partners = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-transparent">
       <Header />
       <main>
         {/* Hero */}
@@ -75,7 +75,7 @@ const Partners = () => {
         </section>
 
         {/* About Nourish & Bloom */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-transparent">
           <div className="section-shell max-w-4xl">
             <div className="space-y-6 text-muted-foreground leading-relaxed">
               <p>
